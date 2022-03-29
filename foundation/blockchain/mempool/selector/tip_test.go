@@ -47,10 +47,6 @@ func TestTipSort(t *testing.T) {
 		best    []storage.BlockTx
 	}
 
-	signPavel := "fae85851bdf5c9f49923722ce38f3c1defcfd3619ef5453230a58ad805499959"
-	signBill := "9f332e3700d8fc2446eaf6d15034cf96e0c2745e40353deef032a5dbf1dfed93"
-	signEd := "aed31b6b5a341af8f27e66fb0b7633cf20fc27049e3eb7f6f623a4655b719ebb"
-
 	now := time.Now()
 	tt := []test{
 		{
@@ -170,15 +166,18 @@ func TestTipSort(t *testing.T) {
 					}
 
 					txs := sort(m, tst.howMany)
-					for _, tx := range txs {
-						gotFrom, err := tx.FromAccount()
+					if len(tst.txs) > tst.howMany && len(txs) < tst.howMany {
+						t.Fatalf("\t%s\tTest %d:\tShould to get %d after sort, but got %d", failed, testID, tst.howMany, len(txs))
+					}
+					for _, exp := range tst.best {
+						expFrom, err := exp.FromAccount()
 						if err != nil {
 							t.Fatalf("\t%s\tTest %d:\tShould be able to get from account: %s", failed, testID, err)
 						}
 
 						found := false
-						for _, exp := range tst.best {
-							expFrom, err := exp.FromAccount()
+						for _, tx := range txs {
+							gotFrom, err := tx.FromAccount()
 							if err != nil {
 								t.Fatalf("\t%s\tTest %d:\tShould be able to get from account: %s", failed, testID, err)
 							}
@@ -190,9 +189,9 @@ func TestTipSort(t *testing.T) {
 						}
 
 						if !found {
-							t.Fatalf("\t%s\tTest %d:\tShould get back the right from/nonce: %s/%d", failed, testID, gotFrom, tx.Nonce)
+							t.Fatalf("\t%s\tTest %d:\tShould get back the right from/nonce: %s/%d", failed, testID, expFrom, exp.Nonce)
 						}
-						t.Logf("\t%s\tTest %d:\tShould get back the right from/nonce: %s/%d", success, testID, gotFrom, tx.Nonce)
+						t.Logf("\t%s\tTest %d:\tShould get back the right from/nonce: %s/%d", success, testID, expFrom, exp.Nonce)
 					}
 				}
 
